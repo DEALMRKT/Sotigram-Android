@@ -189,6 +189,11 @@ class SupabaseApi(context:Context) {
     fun sellGift(giftId:String)=rpc("sotigram_sell_gift",JSONObject().put("p_gift_id",giftId))
     fun stories():JSONArray=array("/rest/v1/stories?select=id,user_id,media_path,media_type,caption,created_at,expires_at&expires_at=gt.${enc(java.time.Instant.now().toString())}&order=created_at.desc&limit=100")
     fun ownerOverview()=JSONObject(rpc("sotigram_owner_overview"))
+    fun ownerUsers()=JSONArray(rpc("sotigram_owner_users"))
+    fun ownerAdjustStars(userId:String,delta:Long,reason:String)=rpc("sotigram_owner_adjust_stars",JSONObject().put("target_user",userId).put("delta",delta).put("reason_text",reason))
+    fun ownerSetRole(userId:String,role:String)=rpc("sotigram_owner_set_role",JSONObject().put("target_user",userId).put("new_role",role))
+    fun ownerRemoveRole(userId:String,role:String)=rpc("sotigram_owner_remove_role",JSONObject().put("target_user",userId).put("old_role",role))
+    fun ownerUpdateReport(reportId:String,status:String)=rpc("sotigram_owner_update_report",JSONObject().put("target_report",reportId).put("new_status",status))
     fun walletBalance():Long {
         val uid=savedSession()?.userId?:return 0
         val a=array("/rest/v1/sotigram_wallets?select=balance&user_id=eq.$uid&limit=1")
