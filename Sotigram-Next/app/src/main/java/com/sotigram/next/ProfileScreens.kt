@@ -94,7 +94,7 @@ fun UserProfilePage(
                         Modifier.size(142.dp).clip(CircleShape)
                             .background(Brush.linearGradient(listOf(Color(0xFF44C7A4), Color(0xFF168BFF), Color(0xFF8A78F5)))).padding(5.dp)
                             .clip(CircleShape).background(Color.White).padding(5.dp)
-                            .clip(CircleShape).background(Brush.linearGradient(listOf(Color(0xFFEBF3FF), Color(0xFFE2F8F0))),
+                            .clip(CircleShape).background(Brush.linearGradient(listOf(Color(0xFFEBF3FF), Color(0xFFE2F8F0)))),
                             contentAlignment = Alignment.Center
                     ) {
                         Text(user.displayName.take(1).uppercase(), color = ProfileBlue, fontSize = 54.sp, fontWeight = FontWeight.Light)
