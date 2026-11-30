@@ -49,6 +49,9 @@ fun UserProfilePage(
     var balance by remember { mutableStateOf(0L) }
     var busyGift by remember { mutableStateOf("") }
     var notice by remember { mutableStateOf("") }
+    var adminOpen by remember { mutableStateOf(false) }
+    var adminUsers by remember { mutableStateOf(emptyList<JSONObject>()) }
+    var adminBusy by remember { mutableStateOf(false) }
 
     suspend fun refresh() {
         val all = withContext(Dispatchers.IO) { api.myGifts() }
@@ -57,7 +60,7 @@ fun UserProfilePage(
         if (own) {
             role = withContext(Dispatchers.IO) { api.myRole() }
             balance = withContext(Dispatchers.IO) { api.walletBalance() }
-            if (role in listOf("owner", "admin", "moderator")) {
+            if (role == "owner") {
                 overview = withContext(Dispatchers.IO) { api.ownerOverview() }
             }
         }
@@ -213,6 +216,19 @@ fun UserProfilePage(
                         Spacer(Modifier.height(8.dp))
                         Text("Администраторов: ${overview.optLong("admins")}", color = Color(0xFFB8C6E4), fontSize = 13.sp)
                         Text("Защищённая статистика из Supabase", color = Color(0xFF8D9AB5), fontSize = 11.sp)
+                        if (role == "owner") {
+                            Spacer(Modifier.height(12.dp))
+                            Button(onClick = {
+                                adminBusy = true
+                                scope.launch {
+                                    try { val rows = withContext(Dispatchers.IO) { api.ownerUsers() }; adminUsers = (0 until rows.length()).map { rows.getJSONObject(it) }; adminOpen = true }
+                                    catch (e: Exception) { notice = e.message ?: "Не удалось открыть управление" }
+                                    finally { adminBusy = false }
+                                }
+                            }, enabled = !adminBusy, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF5479F6)), shape = RoundedCornerShape(14.dp)) {
+                                Text(if (adminBusy) "Загрузка…" else "Управление пользователями и Stars")
+                            }
+                        }
                     }
                 }
             }
@@ -220,6 +236,29 @@ fun UserProfilePage(
                 TextButton(onClick = { notice = "" }) { Text(notice, color = ProfileBlue) }
             }
         }
+    }
+    if (adminOpen) {
+        AlertDialog(
+            onDismissRequest = { adminOpen = false },
+            title = { Text("Панель владельца • пользователи") },
+            text = {
+                LazyColumn(Modifier.heightIn(max = 470.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    items(adminUsers, key = { it.optString("id") }) { entry ->
+                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Color(0xFFF2F5FB)).padding(11.dp)) {
+                            Text(entry.optString("display_name", entry.optString("username")), color = ProfileInk, fontWeight = FontWeight.Bold)
+                            Text("@${entry.optString("username")}  •  ${entry.optLong("balance")} ⭐", color = ProfileMuted, fontSize = 12.sp)
+                            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                TextButton(onClick = { scope.launch { try { withContext(Dispatchers.IO) { api.ownerAdjustStars(entry.optString("id"), 10, "Выдано владельцем") }; notice = "+10 Stars: @${entry.optString("username")}"; refresh(); val rows = withContext(Dispatchers.IO) { api.ownerUsers() }; adminUsers = (0 until rows.length()).map { rows.getJSONObject(it) } } catch (e: Exception) { notice = e.message ?: "Ошибка начисления" } } }) { Text("+10 ⭐") }
+                                TextButton(onClick = { scope.launch { try { withContext(Dispatchers.IO) { api.ownerAdjustStars(entry.optString("id"), -10, "Списано владельцем") }; notice = "−10 Stars: @${entry.optString("username")}"; refresh(); val rows = withContext(Dispatchers.IO) { api.ownerUsers() }; adminUsers = (0 until rows.length()).map { rows.getJSONObject(it) } } catch (e: Exception) { notice = e.message ?: "Ошибка списания" } } }) { Text("−10 ⭐") }
+                                TextButton(onClick = { scope.launch { try { withContext(Dispatchers.IO) { api.ownerSetRole(entry.optString("id"), "moderator") }; notice = "Назначена роль модератора"; } catch (e: Exception) { notice = e.message ?: "Ошибка роли" } } }) { Text("Модер") }
+                                TextButton(onClick = { scope.launch { try { withContext(Dispatchers.IO) { api.ownerSetRole(entry.optString("id"), "admin") }; notice = "Назначена роль администратора"; } catch (e: Exception) { notice = e.message ?: "Ошибка роли" } } }) { Text("Админ") }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { adminOpen = false }) { Text("Закрыть") } }
+        )
     }
 }
 
