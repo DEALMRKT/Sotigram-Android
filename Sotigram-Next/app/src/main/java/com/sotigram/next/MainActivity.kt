@@ -47,6 +47,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import io.livekit.android.events.collect
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 
 private val Ink=Color(0xFF101828)
 private val Muted=Color(0xFF8490A5)
@@ -72,6 +73,7 @@ private fun SotigramApp(api:SupabaseApi){
     var restoring by remember{mutableStateOf(true)}
     var chats by remember{mutableStateOf(emptyList<ChatItem>())}
     var selected by remember{mutableStateOf<ChatItem?>(null)}
+    var profileTarget by remember{mutableStateOf<UserItem?>(null)}
     var activeCall by remember{mutableStateOf<ActiveCall?>(null)}
     var incoming by remember{mutableStateOf<CallTicket?>(null)}
     var incomingName by remember{mutableStateOf("Пользователь Sotigram")}
@@ -117,7 +119,14 @@ private fun SotigramApp(api:SupabaseApi){
             activeCall!=null->CallScreen(api,activeCall!!,onFinish={
                 scope.launch{withContext(Dispatchers.IO){try{api.callAction("end",activeCall!!.id)}catch(_:Exception){}};activeCall=null}
             },onError={banner=it})
-            selected!=null->ChatScreen(api,selected!!,onBack={selected=null},onCall={video->
+            profileTarget!=null->UserProfilePage(api,profileTarget!!,session!!.userId,onBack={profileTarget=null},onCall={video->
+                val target=profileTarget!!
+                scope.launch{try{val ticket=withContext(Dispatchers.IO){api.createCall(target.id,video)};profileTarget=null;activeCall=ActiveCall(ticket.id,target.displayName,true,ticket.video)}catch(e:Exception){banner=e.message?:"Не удалось начать звонок"}}
+            })
+            selected!=null->ChatScreen(api,selected!!,onBack={selected=null},onProfile={
+                val id=selected?.otherUserId
+                if(id!=null)scope.launch{profileTarget=withContext(Dispatchers.IO){api.profileById(id)}}
+            },onCall={video->
                 val chat=selected!!
                 if(chat.otherUserId==null){banner="Звонки доступны в личных чатах";return@ChatScreen}
                 scope.launch{
@@ -135,7 +144,7 @@ private fun SotigramApp(api:SupabaseApi){
                         selected=chats.firstOrNull{it.id==id}?:ChatItem(id,"direct",user.displayName,user.id,user.username)
                     }catch(e:Exception){banner=e.message?:"Не удалось открыть чат"}
                 }
-            },onLogout={api.signOut();session=null;selected=null},onBanner={banner=it})
+            },onLogout={api.signOut();session=null;selected=null},onBanner={banner=it},onProfile={profileTarget=UserItem(session!!.userId,session!!.username,session!!.username,"ST-${session!!.userId.replace("-","").take(8).uppercase()}")})
         }
         if(incoming!=null&&activeCall==null&&session!=null){
             AlertDialog(onDismissRequest={},title={Text("Входящий звонок")},text={Text("$incomingName звонит тебе")},confirmButton={
@@ -217,7 +226,7 @@ private fun AuthScreen(api:SupabaseApi,onSuccess:(SotigramSession)->Unit){
 }
 
 @Composable
-private fun MainShell(api:SupabaseApi,session:SotigramSession,chats:List<ChatItem>,page:String,onPage:(String)->Unit,onChat:(ChatItem)->Unit,onDirect:(UserItem)->Unit,onLogout:()->Unit,onBanner:(String)->Unit){
+private fun MainShell(api:SupabaseApi,session:SotigramSession,chats:List<ChatItem>,page:String,onPage:(String)->Unit,onChat:(ChatItem)->Unit,onDirect:(UserItem)->Unit,onLogout:()->Unit,onBanner:(String)->Unit,onProfile:()->Unit){
     var query by remember{mutableStateOf("")}
     var users by remember{mutableStateOf(emptyList<UserItem>())}
     var showGroup by remember{mutableStateOf(false)}
@@ -301,7 +310,7 @@ private fun MainShell(api:SupabaseApi,session:SotigramSession,chats:List<ChatIte
                 "Профиль"->{
                     Surface(color=Color.White,shape=RoundedCornerShape(24.dp),modifier=Modifier.fillMaxWidth()){
                         Column(Modifier.padding(20.dp)){
-                            Row(verticalAlignment=Alignment.CenterVertically){Avatar(session.username);Spacer(Modifier.width(12.dp));Column{Text("@${session.username}",fontSize=20.sp,fontWeight=FontWeight.Bold,color=Ink);Text("SOTIGRAM MEMBER",fontSize=10.sp,color=Muted,letterSpacing=1.sp)}}
+                            Row(Modifier.fillMaxWidth().clickable(onClick=onProfile),verticalAlignment=Alignment.CenterVertically){Avatar(session.username);Spacer(Modifier.width(12.dp));Column(Modifier.weight(1f)){Text("@${session.username}",fontSize=20.sp,fontWeight=FontWeight.Bold,color=Ink);Text("Открыть профиль  •  SOTIGRAM MEMBER",fontSize=10.sp,color=Muted,letterSpacing=1.sp)};Icon(Icons.Default.ChevronRight,null,tint=Muted)}
                             Spacer(Modifier.height(18.dp))
                             Text("Коллекционный номер",color=Muted,fontSize=12.sp)
                             Text("ST-${session.userId.replace("-","").take(8).uppercase()}",color=Accent,fontWeight=FontWeight.ExtraBold,fontSize=20.sp)
@@ -375,21 +384,22 @@ private fun Avatar(label:String){
 }
 
 @Composable
-private fun ChatScreen(api:SupabaseApi,chat:ChatItem,onBack:()->Unit,onCall:(Boolean)->Unit){
+private fun ChatScreen(api:SupabaseApi,chat:ChatItem,onBack:()->Unit,onProfile:()->Unit,onCall:(Boolean)->Unit){
     var messages by remember{mutableStateOf(emptyList<MessageItem>())}
     var draft by remember{mutableStateOf("")}
     var loading by remember{mutableStateOf(false)}
     var giftOpen by remember{mutableStateOf(false)}
     var giftItems by remember{mutableStateOf(emptyList<CatalogItem>())}
     var giftBusy by remember{mutableStateOf(false)}
+    var giftRows by remember{mutableStateOf(emptyList<JSONObject>())}
     val scope=rememberCoroutineScope()
     LaunchedEffect(chat.id){
-        while(true){try{messages=withContext(Dispatchers.IO){api.messages(chat.id)}}catch(_:Exception){};delay(2200)}
+        while(true){try{messages=withContext(Dispatchers.IO){api.messages(chat.id)};val all=withContext(Dispatchers.IO){api.myGifts()};giftRows=(0 until all.length()).map{all.getJSONObject(it)}.filter{g->(g.optString("sender_username")==api.savedSession()?.username&&g.optString("recipient_username")==chat.otherUsername)||(g.optString("recipient_username")==api.savedSession()?.username&&g.optString("sender_username")==chat.otherUsername)}}catch(_:Exception){};delay(2200)}
     }
     Column(Modifier.fillMaxSize().background(Canvas)){
         Row(Modifier.fillMaxWidth().background(Color.White).padding(horizontal=8.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically){
             IconButton(onClick=onBack){Icon(Icons.Default.ArrowBack,null)}
-            Column(Modifier.weight(1f)){Text(chat.title,color=Ink,fontWeight=FontWeight.Bold,fontSize=17.sp);Text(if(chat.kind=="direct")"личный чат" else if(chat.kind=="group")"группа" else "канал",color=Muted,fontSize=11.sp)}
+            Column(Modifier.weight(1f).clickable(enabled=chat.kind=="direct",onClick=onProfile)){Text(chat.title,color=Ink,fontWeight=FontWeight.Bold,fontSize=17.sp);Text(if(chat.kind=="direct")"профиль • личный чат" else if(chat.kind=="group")"группа" else "канал",color=Muted,fontSize=11.sp)}
             if(chat.kind=="direct"){
                 IconButton(onClick={scope.launch{try{giftItems=withContext(Dispatchers.IO){api.gifts()};giftOpen=true}catch(e:Exception){giftBusy=false}}}){Icon(Icons.Default.CardGiftcard,null,tint=Accent)}
                 IconButton(onClick={onCall(false)}){Icon(Icons.Default.Call,null,tint=Accent)}
@@ -407,6 +417,9 @@ private fun ChatScreen(api:SupabaseApi,chat:ChatItem,onBack:()->Unit,onCall:(Boo
                         }
                     }
                 }
+            }
+            items(giftRows.filter{it.optString("recipient_username")==chat.otherUsername || it.optString("sender_username")==chat.otherUsername},key={it.optString("id")}){g->
+                GiftChatCard(g,api.savedSession()?.username.orEmpty())
             }
         }
         Row(Modifier.fillMaxWidth().background(Color.White).padding(9.dp),verticalAlignment=Alignment.CenterVertically){
@@ -426,7 +439,7 @@ private fun ChatScreen(api:SupabaseApi,chat:ChatItem,onBack:()->Unit,onCall:(Boo
                         Text(gift.emoji,fontSize=25.sp);Spacer(Modifier.width(9.dp));Column(Modifier.weight(1f)){Text(gift.title,color=Ink,fontWeight=FontWeight.Bold);Text("${gift.price} Stars",color=Muted,fontSize=11.sp)}
                         TextButton(enabled=!giftBusy,onClick={
                             giftBusy=true
-                            scope.launch{try{withContext(Dispatchers.IO){api.sendGift(chat.otherUsername?:error("Не найден логин получателя"),gift.code)};giftOpen=false}catch(e:Exception){giftBusy=false}finally{giftBusy=false}}
+                            scope.launch{try{withContext(Dispatchers.IO){api.sendGift(chat.otherUsername?:error("Не найден логин получателя"),gift.code)};val all=withContext(Dispatchers.IO){api.myGifts()};giftRows=(0 until all.length()).map{all.getJSONObject(it)}.filter{it.optString("sender_username")==api.savedSession()?.username&&it.optString("recipient_username")==chat.otherUsername};giftOpen=false}catch(e:Exception){giftBusy=false}finally{giftBusy=false}}
                         }){Text("Отправить")}
                     }
                 }
