@@ -186,6 +186,7 @@ class SupabaseApi(context:Context) {
     fun buyNft(code:String)=rpc("sotigram_nft_buy",JSONObject().put("nft_code",code))
     fun sendGift(recipientUsername:String,code:String,message:String="")=rpc("sotigram_send_gift",JSONObject().put("recipient_username",recipientUsername).put("gift_code",code).put("gift_message",message))
     fun myGifts()=JSONArray(rpc("sotigram_my_gifts"))
+    fun sellGift(giftId:String)=rpc("sotigram_sell_gift",JSONObject().put("p_gift_id",giftId))
     fun stories():JSONArray=array("/rest/v1/stories?select=id,user_id,media_path,media_type,caption,created_at,expires_at&expires_at=gt.${enc(java.time.Instant.now().toString())}&order=created_at.desc&limit=100")
     fun ownerOverview()=JSONObject(rpc("sotigram_owner_overview"))
     fun walletBalance():Long {
