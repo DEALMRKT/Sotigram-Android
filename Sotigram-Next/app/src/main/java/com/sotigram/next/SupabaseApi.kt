@@ -190,6 +190,7 @@ class SupabaseApi(context:Context) {
     fun stories():JSONArray=array("/rest/v1/stories?select=id,user_id,media_path,media_type,caption,created_at,expires_at&expires_at=gt.${enc(java.time.Instant.now().toString())}&order=created_at.desc&limit=100")
     fun ownerOverview()=JSONObject(rpc("sotigram_owner_overview"))
     fun ownerUsers()=JSONArray(rpc("sotigram_owner_users"))
+    fun ownerReports()=JSONArray(rpc("sotigram_owner_reports"))
     fun ownerAdjustStars(userId:String,delta:Long,reason:String)=rpc("sotigram_owner_adjust_stars",JSONObject().put("target_user",userId).put("delta",delta).put("reason_text",reason))
     fun ownerSetRole(userId:String,role:String)=rpc("sotigram_owner_set_role",JSONObject().put("target_user",userId).put("new_role",role))
     fun ownerRemoveRole(userId:String,role:String)=rpc("sotigram_owner_remove_role",JSONObject().put("target_user",userId).put("old_role",role))
