@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -183,7 +185,7 @@ private fun AuthScreen(api:SupabaseApi,onSuccess:(SotigramSession)->Unit){
         Box(Modifier.size(220.dp).offset(x=(-100).dp,y=540.dp).blur(70.dp).background(Color(0x5554D6C8),CircleShape))
         Column(Modifier.fillMaxSize().padding(horizontal=24.dp),horizontalAlignment=Alignment.CenterHorizontally){
             Spacer(Modifier.height(54.dp))
-            Box(Modifier.size(68.dp).clip(RoundedCornerShape(22.dp)).background(Brush.linearGradient(listOf(Color(0xFF8DA5FF),Color(0xFF536FF0)))),contentAlignment=Alignment.Center){Icon(Icons.Default.Send,null,tint=Color.White,modifier=Modifier.size(31.dp))}
+            Image(painter=painterResource(R.drawable.yankyzz_logo),contentDescription="YANKYZZ DEVELOPER",modifier=Modifier.size(92.dp).clip(RoundedCornerShape(27.dp)))
             Spacer(Modifier.height(15.dp))
             Text("YANKYZZ",color=Color.White,fontSize=31.sp,fontWeight=FontWeight.Black,letterSpacing=1.5.sp)
             Text("D E V E L O P E R",color=Color(0xFFB8C6E4),fontSize=10.sp,letterSpacing=2.sp)
