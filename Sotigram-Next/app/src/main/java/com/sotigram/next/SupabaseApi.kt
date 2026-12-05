@@ -199,6 +199,7 @@ class SupabaseApi(context:Context) {
     fun ownerUnbanUser(userId:String)=rpc("sotigram_owner_unban_user",JSONObject().put("target_user",userId))
     fun ownerBans()=JSONArray(rpc("sotigram_owner_bans"))
     fun ownerAudit(limit:Int=50)=JSONArray(rpc("sotigram_owner_audit",JSONObject().put("limit_rows",limit)))
+    fun accountStatus()=JSONObject(rpc("sotigram_account_status"))
 
     fun walletBalance():Long {
         val uid=savedSession()?.userId?:return 0
