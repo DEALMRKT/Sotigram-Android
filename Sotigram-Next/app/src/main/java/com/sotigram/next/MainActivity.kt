@@ -165,7 +165,7 @@ private fun SotigramApp(api:SupabaseApi){
                         selected=chats.firstOrNull{it.id==id}?:ChatItem(id,"direct",user.displayName,user.id,user.username)
                     }catch(e:Exception){banner=e.message?:"Не удалось открыть чат"}
                 }
-            },onLogout={api.signOut();session=null;selected=null},onBanner={banner=it},onProfile={profileTarget=UserItem(session!!.userId,session!!.username,session!!.username,"ST-${session!!.userId.replace("-","").take(8).uppercase()}")})
+            },onLogout={api.signOut();session=null;selected=null},onBanner={banner=it},onProfile={profileTarget=UserItem(session!!.userId,session!!.username,session!!.username,"ST-${session!!.userId.replace("-","").take(8).uppercase()}")},onCall={chat->if(chat.otherUserId!=null)scope.launch{try{val ticket=withContext(Dispatchers.IO){api.createCall(chat.otherUserId,false)};activeCall=ActiveCall(ticket.id,chat.title,true,ticket.video)}catch(e:Exception){banner=e.message?:"Не удалось начать звонок"}}else banner="Звонки доступны только в личных чатах"})
         }
         if(incoming!=null&&activeCall==null&&session!=null){
             AlertDialog(onDismissRequest={},title={Text("Входящий звонок")},text={Text("$incomingName звонит тебе")},confirmButton={
@@ -247,7 +247,7 @@ private fun AuthScreen(api:SupabaseApi,onSuccess:(SotigramSession)->Unit){
 }
 
 @Composable
-private fun MainShell(api:SupabaseApi,session:SotigramSession,chats:List<ChatItem>,page:String,onPage:(String)->Unit,onChat:(ChatItem)->Unit,onDirect:(UserItem)->Unit,onLogout:()->Unit,onBanner:(String)->Unit,onProfile:()->Unit){
+private fun MainShell(api:SupabaseApi,session:SotigramSession,chats:List<ChatItem>,page:String,onPage:(String)->Unit,onChat:(ChatItem)->Unit,onDirect:(UserItem)->Unit,onLogout:()->Unit,onBanner:(String)->Unit,onProfile:()->Unit,onCall:(ChatItem)->Unit){
     var query by remember{mutableStateOf("")}
     var users by remember{mutableStateOf(emptyList<UserItem>())}
     var showGroup by remember{mutableStateOf(false)}
@@ -307,7 +307,7 @@ private fun MainShell(api:SupabaseApi,session:SotigramSession,chats:List<ChatIte
                     val directChats=chats.filter{it.kind=="direct"}
                     if(directChats.isEmpty())EmptyState("Пока нет звонков","Открой личный чат и нажми на трубку, чтобы позвонить",Icons.Default.Call)
                     else LazyColumn(verticalArrangement=Arrangement.spacedBy(8.dp)){items(directChats,key={it.id}){chat->
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(SurfaceWhite).padding(12.dp),verticalAlignment=Alignment.CenterVertically){Avatar(chat.title);Spacer(Modifier.width(12.dp));Column(Modifier.weight(1f)){Text(chat.title,color=Ink,fontWeight=FontWeight.SemiBold);Text("Аудио- и видеозвонок",color=Muted,fontSize=11.sp)};IconButton(onClick={onChat(chat)}){Icon(Icons.Default.ChatBubbleOutline,null,tint=Muted)};IconButton(onClick={onChat(chat)}){Icon(Icons.Default.Call,null,tint=Accent)}}
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(SurfaceWhite).padding(12.dp),verticalAlignment=Alignment.CenterVertically){Avatar(chat.title);Spacer(Modifier.width(12.dp));Column(Modifier.weight(1f)){Text(chat.title,color=Ink,fontWeight=FontWeight.SemiBold);Text("Аудио- и видеозвонок",color=Muted,fontSize=11.sp)};IconButton(onClick={onChat(chat)}){Icon(Icons.Default.ChatBubbleOutline,null,tint=Muted)};IconButton(onClick={onCall(chat)}){Icon(Icons.Default.Call,null,tint=Accent)}}
                     }}
                 }
                 "Контакты"->{
@@ -343,7 +343,7 @@ private fun MainShell(api:SupabaseApi,session:SotigramSession,chats:List<ChatIte
                             Spacer(Modifier.height(14.dp))
                             Button(onClick={onPage("Маркет")},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(14.dp)){Text("Открыть маркет подарков и NFT")}
                             if(role=="owner"||role=="admin"||role=="moderator"){
-                                OutlinedButton(onClick={scope.launch{try{val data=withContext(Dispatchers.IO){api.ownerOverview()};onBanner(data.toString(2))}catch(e:Exception){onBanner(e.message?:"Нет доступа")}}},modifier=Modifier.fillMaxWidth()){Text("Панель управления • $role")}
+                                OutlinedButton(onClick=onProfile,modifier=Modifier.fillMaxWidth()){Text("Открыть панель управления • $role")}
                             }
                             OutlinedButton(onClick=onLogout,modifier=Modifier.fillMaxWidth()){Icon(Icons.Default.Logout,null);Spacer(Modifier.width(7.dp));Text("Выйти из аккаунта")}
                         }
