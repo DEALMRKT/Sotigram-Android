@@ -54,7 +54,7 @@ fun UserProfilePage(
     var adminReports by remember { mutableStateOf(emptyList<JSONObject>()) }
     var adminBusy by remember { mutableStateOf(false) }
     var adminSearch by remember { mutableStateOf("") }
-    var adminAudit by remember { mutableStateOf(emptyList<JSONObject>())
+    var adminAudit by remember { mutableStateOf(emptyList<JSONObject>()) }
 
     suspend fun refresh() {
         val all = withContext(Dispatchers.IO) { api.myGifts() }
