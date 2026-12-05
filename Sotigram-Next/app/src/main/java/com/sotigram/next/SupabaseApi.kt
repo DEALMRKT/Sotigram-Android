@@ -195,6 +195,11 @@ class SupabaseApi(context:Context) {
     fun ownerSetRole(userId:String,role:String)=rpc("sotigram_owner_set_role",JSONObject().put("target_user",userId).put("new_role",role))
     fun ownerRemoveRole(userId:String,role:String)=rpc("sotigram_owner_remove_role",JSONObject().put("target_user",userId).put("old_role",role))
     fun ownerUpdateReport(reportId:String,status:String)=rpc("sotigram_owner_update_report",JSONObject().put("target_report",reportId).put("new_status",status))
+    fun ownerBanUser(userId:String,reason:String,durationHours:Int=0)=rpc("sotigram_owner_ban_user",JSONObject().put("target_user",userId).put("reason_text",reason).put("duration_hours",durationHours))
+    fun ownerUnbanUser(userId:String)=rpc("sotigram_owner_unban_user",JSONObject().put("target_user",userId))
+    fun ownerBans()=JSONArray(rpc("sotigram_owner_bans"))
+    fun ownerAudit(limit:Int=50)=JSONArray(rpc("sotigram_owner_audit",JSONObject().put("limit_rows",limit)))
+
     fun walletBalance():Long {
         val uid=savedSession()?.userId?:return 0
         val a=array("/rest/v1/sotigram_wallets?select=balance&user_id=eq.$uid&limit=1")
