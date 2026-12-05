@@ -223,7 +223,7 @@ private fun AuthScreen(api:SupabaseApi,onSuccess:(SotigramSession)->Unit){
         }
     }
 }
-@Composable private fun fieldColors()=OutlinedTextFieldDefaults.colors(focusedBorderColor=Accent,unfocusedBorderColor=Color(0xFFE2E7F0),focusedLabelColor=Accent,cursorColor=Accent)
+@Composable private fun fieldColors()=OutlinedTextFieldDefaults.colors(focusedBorderColor=Accent,unfocusedBorderColor=Color(0xFF414463),focusedLabelColor=Accent,unfocusedLabelColor=Muted,focusedTextColor=Color.White,unfocusedTextColor=Color.White,focusedContainerColor=SurfaceRaised,unfocusedContainerColor=SurfaceRaised,cursorColor=Accent)
 @Composable private fun AuthField(label:String,value:String,onChange:(String)->Unit,leading:androidx.compose.ui.graphics.vector.ImageVector){
     OutlinedTextField(value=value,onValueChange=onChange,modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text(label)},leadingIcon={Icon(leading,null)},shape=RoundedCornerShape(17.dp),colors=fieldColors())
 }
@@ -297,7 +297,7 @@ private fun MainShell(api:SupabaseApi,session:SotigramSession,chats:List<ChatIte
                     LaunchedEffect(query){if(query.length>=2){delay(300);users=withContext(Dispatchers.IO){api.searchUsers(query).filter{it.id!=session.userId}}}else users= emptyList()}
                     LazyColumn(verticalArrangement=Arrangement.spacedBy(8.dp)){
                         items(users,key={it.id}){user->
-                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).clickable{onDirect(user)}.padding(14.dp),verticalAlignment=Alignment.CenterVertically){
+                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(SurfaceWhite).clickable{onDirect(user)}.padding(14.dp),verticalAlignment=Alignment.CenterVertically){
                                 Avatar(user.displayName.ifBlank{user.username})
                                 Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)){Text(user.displayName.ifBlank{user.username},fontWeight=FontWeight.SemiBold,color=Ink);Text("@${user.username}",color=Muted,fontSize=12.sp)}
@@ -311,7 +311,7 @@ private fun MainShell(api:SupabaseApi,session:SotigramSession,chats:List<ChatIte
                     else LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp)){items(stories){s->Surface(color=SurfaceWhite,shape=RoundedCornerShape(18.dp)){Column(Modifier.padding(15.dp)){Text(s.username,color=Ink,fontWeight=FontWeight.Bold);Text(s.caption,color=Muted)}}}}
                 }
                 "Профиль"->{
-                    Surface(color=Color.White,shape=RoundedCornerShape(24.dp),modifier=Modifier.fillMaxWidth()){
+                    Surface(color=SurfaceWhite,shape=RoundedCornerShape(24.dp),modifier=Modifier.fillMaxWidth()){
                         Column(Modifier.padding(20.dp)){
                             Row(Modifier.fillMaxWidth().clickable(onClick=onProfile),verticalAlignment=Alignment.CenterVertically){Avatar(session.username);Spacer(Modifier.width(12.dp));Column(Modifier.weight(1f)){Text("@${session.username}",fontSize=20.sp,fontWeight=FontWeight.Bold,color=Ink);Text("Открыть профиль  •  YANKYZZ MEMBER",fontSize=10.sp,color=Muted,letterSpacing=1.sp)};Icon(Icons.Default.ChevronRight,null,tint=Muted)}
                             Spacer(Modifier.height(18.dp))
@@ -335,14 +335,14 @@ private fun MainShell(api:SupabaseApi,session:SotigramSession,chats:List<ChatIte
                     Text("Коллекционные NFT",fontWeight=FontWeight.Bold,color=Ink,fontSize=18.sp)
                     LazyColumn(verticalArrangement=Arrangement.spacedBy(9.dp)){
                         items(nftCatalog,key={it.code}){item->
-                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).padding(14.dp),verticalAlignment=Alignment.CenterVertically){
+                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(SurfaceWhite).padding(14.dp),verticalAlignment=Alignment.CenterVertically){
                                 Text(item.emoji,fontSize=30.sp);Spacer(Modifier.width(10.dp));Column(Modifier.weight(1f)){Text(item.title,color=Ink,fontWeight=FontWeight.Bold);Text("${item.rarity} • ${item.price} Stars",color=Muted,fontSize=11.sp)}
                                 TextButton(onClick={scope.launch{try{withContext(Dispatchers.IO){api.buyNft(item.code)};wallet=withContext(Dispatchers.IO){api.walletBalance()};nfts=withContext(Dispatchers.IO){api.myNfts()};onBanner("Предмет добавлен в коллекцию")}catch(e:Exception){onBanner(e.message?:"Покупка не выполнена")}}}){Text("Купить")}
                             }
                         }
                         item { Text("Подарки каталога",color=Ink,fontWeight=FontWeight.Bold,fontSize=18.sp,modifier=Modifier.padding(top=10.dp)) }
                         items(gifts,key={it.code}){item->
-                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).padding(14.dp),verticalAlignment=Alignment.CenterVertically){
+                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(SurfaceWhite).padding(14.dp),verticalAlignment=Alignment.CenterVertically){
                                 Text(item.emoji,fontSize=27.sp);Spacer(Modifier.width(10.dp));Column(Modifier.weight(1f)){Text(item.title,color=Ink,fontWeight=FontWeight.Bold);Text("${item.price} Stars",color=Muted,fontSize=12.sp)}
                             }
                         }
@@ -400,7 +400,7 @@ private fun ChatScreen(api:SupabaseApi,chat:ChatItem,onBack:()->Unit,onProfile:(
         while(true){try{messages=withContext(Dispatchers.IO){api.messages(chat.id)};val all=withContext(Dispatchers.IO){api.myGifts()};giftRows=(0 until all.length()).map{all.getJSONObject(it)}.filter{g->(g.optString("sender_username")==api.savedSession()?.username&&g.optString("recipient_username")==chat.otherUsername)||(g.optString("recipient_username")==api.savedSession()?.username&&g.optString("sender_username")==chat.otherUsername)}}catch(_:Exception){};delay(2200)}
     }
     Column(Modifier.fillMaxSize().background(Canvas)){
-        Row(Modifier.fillMaxWidth().background(Color.White).padding(horizontal=8.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically){
+        Row(Modifier.fillMaxWidth().background(SurfaceWhite).padding(horizontal=8.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically){
             IconButton(onClick=onBack){Icon(Icons.Default.ArrowBack,null)}
             Column(Modifier.weight(1f).clickable(enabled=chat.kind=="direct",onClick=onProfile)){Text(chat.title,color=Ink,fontWeight=FontWeight.Bold,fontSize=17.sp);Text(if(chat.kind=="direct")"профиль • личный чат" else if(chat.kind=="group")"группа" else "канал",color=Muted,fontSize=11.sp)}
             if(chat.kind=="direct"){
@@ -425,7 +425,7 @@ private fun ChatScreen(api:SupabaseApi,chat:ChatItem,onBack:()->Unit,onProfile:(
                 GiftChatCard(g,api.savedSession()?.username.orEmpty())
             }
         }
-        Row(Modifier.fillMaxWidth().background(Color.White).padding(9.dp),verticalAlignment=Alignment.CenterVertically){
+        Row(Modifier.fillMaxWidth().background(SurfaceWhite).padding(9.dp),verticalAlignment=Alignment.CenterVertically){
             OutlinedTextField(value=draft,onValueChange={draft=it},modifier=Modifier.weight(1f),placeholder={Text("Сообщение…")},maxLines=4,shape=RoundedCornerShape(22.dp),colors=fieldColors())
             Spacer(Modifier.width(7.dp))
             IconButton(enabled=draft.isNotBlank()&&!loading,onClick={
