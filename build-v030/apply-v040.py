@@ -44,7 +44,7 @@ if n != 1:
 main.write_text(s, encoding="utf-8")
 
 g = gradle.read_text(encoding="utf-8")
-if 'versionName = "0.5.0"' not in g or "versionCode = 4" not in g:
+if 'versionName = "0.3.0"' not in g or "versionCode = 2" not in g:
     raise SystemExit("Unexpected Gradle version metadata")
 g = g.replace("versionCode = 2", "versionCode = 4", 1).replace('versionName = "0.3.0"', 'versionName = "0.5.0"', 1)
 gradle.write_text(g, encoding="utf-8")
