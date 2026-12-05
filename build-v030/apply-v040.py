@@ -44,8 +44,23 @@ if n != 1:
 main.write_text(s, encoding="utf-8")
 
 g = gradle.read_text(encoding="utf-8")
-if 'versionName = "0.3.0"' not in g or "versionCode = 2" not in g:
+if 'versionName = "0.5.0"' not in g or "versionCode = 4" not in g:
     raise SystemExit("Unexpected Gradle version metadata")
-g = g.replace("versionCode = 2", "versionCode = 3", 1).replace('versionName = "0.3.0"', 'versionName = "0.4.0"', 1)
+g = g.replace("versionCode = 2", "versionCode = 4", 1).replace('versionName = "0.3.0"', 'versionName = "0.5.0"', 1)
 gradle.write_text(g, encoding="utf-8")
-print("Applied Sotigram 0.4.0 dark UI patch")
+
+# Rebrand visible app metadata and user-facing labels without changing package IDs.
+manifest = root / "app/src/main/AndroidManifest.xml"
+if manifest.exists():
+    m = manifest.read_text(encoding="utf-8")
+    m = m.replace('android:label="Sotigram"', 'android:label="YANKYZZ DEVELOPER"')
+    m = m.replace('android:label="@string/app_name"', 'android:label="YANKYZZ DEVELOPER"')
+    manifest.write_text(m, encoding="utf-8")
+
+for path in (root / "app/src/main/java").rglob("*.kt"):
+    code = path.read_text(encoding="utf-8")
+    code = code.replace('"Sotigram"', '"YANKYZZ"')
+    code = code.replace('"Sotigram •', '"YANKYZZ •')
+    path.write_text(code, encoding="utf-8")
+
+print("Applied YANKYZZ DEVELOPER 0.5.0 dark redesign and branding.")
