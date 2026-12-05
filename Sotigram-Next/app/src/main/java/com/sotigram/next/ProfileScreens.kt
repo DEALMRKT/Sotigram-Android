@@ -29,9 +29,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
-private val ProfileInk = Color(0xFF101828)
-private val ProfileMuted = Color(0xFF858FA0)
-private val ProfileBlue = Color(0xFF168BFF)
+private val ProfileInk = Color(0xFFF3F4FF)
+private val ProfileMuted = Color(0xFF9295B4)
+private val ProfileBlue = Color(0xFF8A91FF)
 
 @Composable
 fun UserProfilePage(
@@ -72,10 +72,10 @@ fun UserProfilePage(
     }
 
     Scaffold(
-        containerColor = Color(0xFFF0F1F5),
+        containerColor = Color(0xFF121326),
         topBar = {
             Row(
-                Modifier.fillMaxWidth().background(Color(0xFFF0F1F5)).padding(horizontal = 12.dp, vertical = 10.dp),
+                Modifier.fillMaxWidth().background(Color(0xFF121326)).padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null, tint = ProfileInk) }
@@ -97,7 +97,7 @@ fun UserProfilePage(
                     Box(
                         Modifier.size(142.dp).clip(CircleShape)
                             .background(Brush.linearGradient(listOf(Color(0xFF44C7A4), Color(0xFF168BFF), Color(0xFF8A78F5)))).padding(5.dp)
-                            .clip(CircleShape).background(Color.White).padding(5.dp)
+                            .clip(CircleShape).background(Color(0xFF202139)).padding(5.dp)
                             .clip(CircleShape).background(Brush.linearGradient(listOf(Color(0xFFEBF3FF), Color(0xFFE2F8F0)))),
                             contentAlignment = Alignment.Center
                     ) {
@@ -126,14 +126,14 @@ fun UserProfilePage(
                 }
             }
             item {
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Color.White).padding(18.dp)) {
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Color(0xFF202139)).padding(18.dp)) {
                     Text("ИМЯ ПОЛЬЗОВАТЕЛЯ", color = ProfileMuted, fontSize = 11.sp, letterSpacing = 1.sp)
                     Text("@${user.username}", color = ProfileBlue, fontSize = 21.sp)
                     Spacer(Modifier.height(15.dp))
                     HorizontalDivider(color = Color(0xFFE8E9EE))
                     Spacer(Modifier.height(15.dp))
                     Text("О СЕБЕ", color = ProfileMuted, fontSize = 11.sp, letterSpacing = 1.sp)
-                    Text("Пользователь Sotigram", color = ProfileInk, fontSize = 17.sp)
+                    Text("Пользователь YANKYZZ", color = ProfileInk, fontSize = 17.sp)
                     Spacer(Modifier.height(15.dp))
                     HorizontalDivider(color = Color(0xFFE8E9EE))
                     Spacer(Modifier.height(15.dp))
@@ -154,7 +154,7 @@ fun UserProfilePage(
             }
             if (gifts.isEmpty()) {
                 item {
-                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color.White).padding(26.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color(0xFF202139)).padding(26.dp), contentAlignment = Alignment.Center) {
                         Text("Подарков пока нет", color = ProfileMuted, fontSize = 14.sp)
                     }
                 }
@@ -202,7 +202,7 @@ fun UserProfilePage(
             if (own && role in listOf("owner", "admin", "moderator")) {
                 item {
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(25.dp)).background(Color(0xFF101D37)).padding(18.dp)) {
-                        Text("SOTIGRAM CONTROL", color = Color(0xFF91A9FF), fontSize = 11.sp, letterSpacing = 1.5.sp)
+                        Text("YANKYZZ CONTROL", color = Color(0xFF91A9FF), fontSize = 11.sp, letterSpacing = 1.5.sp)
                         Text("Панель владельца", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(14.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -247,7 +247,7 @@ fun UserProfilePage(
                     Text("Пользователи", color = ProfileInk, fontWeight = FontWeight.Bold)
                     LazyColumn(Modifier.heightIn(max = 235.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(adminUsers, key = { it.optString("id") }) { entry ->
-                            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Color(0xFFF2F5FB)).padding(10.dp)) {
+                            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Color(0xFF292B49)).padding(10.dp)) {
                                 Text(entry.optString("display_name", entry.optString("username")), color = ProfileInk, fontWeight = FontWeight.Bold)
                                 Text("@${entry.optString("username")}  •  ${entry.optLong("balance")} ⭐", color = ProfileMuted, fontSize = 12.sp)
                                 Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -264,7 +264,7 @@ fun UserProfilePage(
                     if (adminReports.isEmpty()) Text("Открытых жалоб нет", color = ProfileMuted, fontSize = 12.sp)
                     LazyColumn(Modifier.heightIn(max = 175.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         items(adminReports.filter { it.optString("status") in listOf("open", "reviewing") }, key = { it.optString("id") }) { report ->
-                            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFF3F0)).padding(10.dp)) {
+                            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF382A43)).padding(10.dp)) {
                                 Text(report.optString("reason"), color = ProfileInk, fontWeight = FontWeight.SemiBold)
                                 Text("@${report.optString("reporter_username")} → @${report.optString("target_username")} • ${report.optString("status")}", color = ProfileMuted, fontSize = 11.sp)
                                 Row {
