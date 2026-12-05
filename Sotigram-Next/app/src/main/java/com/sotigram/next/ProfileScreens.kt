@@ -51,7 +51,6 @@ fun UserProfilePage(
     var balance by remember { mutableStateOf(0L) }
     var busyGift by remember { mutableStateOf("") }
     var notice by remember { mutableStateOf("") }
-    var notificationsEnabled by remember { mutableStateOf(true) }
     var adminOpen by remember { mutableStateOf(false) }
     var adminUsers by remember { mutableStateOf(emptyList<JSONObject>()) }
     var adminReports by remember { mutableStateOf(emptyList<JSONObject>()) }
@@ -117,12 +116,9 @@ fun UserProfilePage(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             ProfileAction(Icons.Default.Call, "Звонок", Modifier.weight(1f)) { onCall(false) }
                             ProfileAction(Icons.Default.ChatBubbleOutline, "Сообщение", Modifier.weight(1f)) { onMessage() }
-                            ProfileAction(Icons.Default.Notifications, if (notificationsEnabled) "Звук вкл." else "Звук выкл.", Modifier.weight(1f)) { notificationsEnabled = !notificationsEnabled; notice = if (notificationsEnabled) "Уведомления включены для этого профиля" else "Уведомления отключены для этого профиля" }
+                            ProfileAction(Icons.Default.Videocam, "Видео", Modifier.weight(1f)) { onCall(true) }
                         }
-                        Spacer(Modifier.height(8.dp))
-                        OutlinedButton(onClick = { onCall(true) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
-                            Icon(Icons.Default.Videocam, null); Spacer(Modifier.width(8.dp)); Text("Видеозвонок")
-                        }
+
                     }
                 }
             }
