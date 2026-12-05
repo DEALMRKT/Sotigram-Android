@@ -79,7 +79,7 @@ private fun SotigramApp(api:SupabaseApi){
     var profileTarget by remember{mutableStateOf<UserItem?>(null)}
     var activeCall by remember{mutableStateOf<ActiveCall?>(null)}
     var incoming by remember{mutableStateOf<CallTicket?>(null)}
-    var incomingName by remember{mutableStateOf("Пользователь Sotigram")}
+    var incomingName by remember{mutableStateOf("Пользователь YANKYZZ")}
     var page by remember{mutableStateOf("Чаты")}
     var banner by remember{mutableStateOf("")}
     val scope=rememberCoroutineScope()
@@ -213,12 +213,12 @@ private fun AuthScreen(api:SupabaseApi,onSuccess:(SotigramSession)->Unit){
                 }
                 Spacer(Modifier.height(15.dp))
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically){
-                    Text(if(register)"Уже есть аккаунт?" else "Впервые в Sotigram?",color=Muted,fontSize=12.sp)
+                    Text(if(register)"Уже есть аккаунт?" else "Впервые в YANKYZZ?",color=Muted,fontSize=12.sp)
                     Text(if(register)" Войти" else " Создать",color=Accent,fontSize=12.sp,fontWeight=FontWeight.Bold,modifier=Modifier.clickable{register=!register;error=""})
                 }
             }
             Spacer(Modifier.weight(1f))
-            Text("SOTIGRAM • PRIVATE MESSENGER",color=Color(0xFF9AABD0),fontSize=10.sp,letterSpacing=1.5.sp)
+            Text("YANKYZZ • PRIVATE MESSENGER",color=Color(0xFF9AABD0),fontSize=10.sp,letterSpacing=1.5.sp)
             Spacer(Modifier.height(20.dp))
         }
     }
@@ -533,7 +533,7 @@ private fun CallScreen(api:SupabaseApi,call:ActiveCall,onFinish:()->Unit,onError
                     Text(call.peerName.take(1).uppercase(),fontSize=70.sp,color=Color.White,fontWeight=FontWeight.Light)
                 }
                 Spacer(Modifier.height(24.dp))
-                Text(if(call.video)"Ожидаем изображение…" else "Sotigram",color=Color.White.copy(alpha=.78f),fontSize=14.sp)
+                Text(if(call.video)"Ожидаем изображение…" else "YANKYZZ",color=Color.White.copy(alpha=.78f),fontSize=14.sp)
             }
         }
         // Soft overlay keeps the call controls legible over live camera video.
