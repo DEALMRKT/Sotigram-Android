@@ -109,7 +109,7 @@ fun UserProfilePage(
                         Spacer(Modifier.width(6.dp))
                         Text("★", color = ProfileBlue, fontSize = 26.sp)
                     }
-                    Text(if (own) "В сети" else "Sotigram", color = ProfileMuted, fontSize = 16.sp)
+                    Text(if (own) "В сети" else "YANKYZZ", color = ProfileMuted, fontSize = 16.sp)
                     Spacer(Modifier.height(20.dp))
                     if (!own) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -138,7 +138,7 @@ fun UserProfilePage(
                     HorizontalDivider(color = Color(0xFFE8E9EE))
                     Spacer(Modifier.height(15.dp))
                     Text("КОЛЛЕКЦИОННЫЙ НОМЕР", color = ProfileMuted, fontSize = 11.sp, letterSpacing = 1.sp)
-                    Text(user.collectionNumber.ifBlank { "ST-${user.id.replace("-", "").take(8).uppercase()}" }, color = ProfileBlue, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text(user.collectionNumber.ifBlank { "YK-${user.id.replace("-", "").take(8).uppercase()}" }, color = ProfileBlue, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     if (own) {
                         Spacer(Modifier.height(15.dp))
                         Text("⭐  $balance Stars", color = ProfileInk, fontSize = 18.sp, fontWeight = FontWeight.Bold)
