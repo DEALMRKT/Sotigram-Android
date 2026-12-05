@@ -1,4 +1,4 @@
-name: Build Sotigram v0.4.0 APK
+name: Build YANKYZZ DEVELOPER v0.5.0 APK
 on:
   push:
     branches: [main]
@@ -29,7 +29,7 @@ jobs:
           cat build-v030/part*.b64 | tr -d '\n' | base64 --decode > /tmp/Sotigram-source.zip
           unzip -t /tmp/Sotigram-source.zip
           unzip -q /tmp/Sotigram-source.zip -d source
-      - name: Apply v0.4.0 UI update
+      - name: Apply YANKYZZ DEVELOPER v0.5.0 redesign
         run: python build-v030/apply-v040.py source/Sotigram-Android
       - name: Build debug APK
         working-directory: source/Sotigram-Android
@@ -37,7 +37,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Sotigram-v0.4.0-apk
+          name: YANKYZZ-DEVELOPER-v0.5.0-apk
           path: source/Sotigram-Android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
