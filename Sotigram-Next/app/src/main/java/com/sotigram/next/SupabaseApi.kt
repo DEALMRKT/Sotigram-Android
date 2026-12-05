@@ -103,7 +103,7 @@ class SupabaseApi(context:Context) {
     private fun array(path:String)=JSONArray(request(path))
     private fun rpc(name:String,args:JSONObject=JSONObject())=request("/rest/v1/rpc/$name","POST",args)
     fun myRole():String {
-        val a=array("/rest/v1/user_roles?select=role&user_id=eq.${savedSession()?.userId}")
+        val a=array("/rest/v1/user_roles?select=role&user_id=eq.${savedSession()?.userId}&order=role.desc&limit=1")
         return if(a.length()>0)a.getJSONObject(0).optString("role") else "user"
     }
     fun searchUsers(q:String):List<UserItem> {
