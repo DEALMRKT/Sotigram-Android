@@ -143,6 +143,9 @@ private fun SotigramApp(api:SupabaseApi){
             profileTarget!=null->UserProfilePage(api,profileTarget!!,session!!.userId,onBack={profileTarget=null},onCall={video->
                 val target=profileTarget!!
                 scope.launch{try{val ticket=withContext(Dispatchers.IO){api.createCall(target.id,video)};profileTarget=null;activeCall=ActiveCall(ticket.id,target.displayName,true,ticket.video)}catch(e:Exception){banner=e.message?:"Не удалось начать звонок"}}
+            },onMessage={
+                val target=profileTarget!!
+                scope.launch{try{val id=withContext(Dispatchers.IO){api.direct(target.id)};chats=withContext(Dispatchers.IO){api.conversations()};profileTarget=null;selected=chats.firstOrNull{it.id==id}?:ChatItem(id,"direct",target.displayName,target.id,target.username)}catch(e:Exception){banner=e.message?:"Не удалось открыть переписку"}}
             })
             selected!=null->ChatScreen(api,selected!!,onBack={selected=null},onProfile={
                 val id=selected?.otherUserId
