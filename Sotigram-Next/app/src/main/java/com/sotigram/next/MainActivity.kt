@@ -91,6 +91,16 @@ private fun SotigramApp(api:SupabaseApi){
 
     LaunchedEffect(session?.userId){
         if(session==null){chats= emptyList();return@LaunchedEffect}
+        try {
+            val status = withContext(Dispatchers.IO) { api.accountStatus() }
+            if (status.optBoolean("banned")) {
+                val reason = status.optString("reason").ifBlank { "Причина не указана" }
+                withContext(Dispatchers.IO) { api.signOut() }
+                session = null
+                banner = "Аккаунт заблокирован владельцем. Причина: $reason"
+                return@LaunchedEffect
+            }
+        } catch (_: Exception) { }
         while(true){
             try{
                 val data=withContext(Dispatchers.IO){api.conversations()}
