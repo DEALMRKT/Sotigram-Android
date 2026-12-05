@@ -29,6 +29,8 @@ jobs:
           cat build-v030/part*.b64 | tr -d '\n' | base64 --decode > /tmp/Sotigram-source.zip
           unzip -t /tmp/Sotigram-source.zip
           unzip -q /tmp/Sotigram-source.zip -d source
+      - name: Add owner dashboard and registration guard
+        run: python scripts/patch-sotigram-source.py
       - name: Apply YANKYZZ DEVELOPER v0.5.0 redesign
         run: python build-v030/apply-v040.py source/Sotigram-Android
       - name: Build debug APK
