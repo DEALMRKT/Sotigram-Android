@@ -96,7 +96,7 @@ fun UserProfilePage(
                 Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(
                         Modifier.size(142.dp).clip(CircleShape)
-                            .background(Brush.linearGradient(listOf(Color(0xFF44C7A4), Color(0xFF168BFF), Color(0xFF8A78F5)))).padding(5.dp)
+                            .background(Brush.linearGradient(listOf(Color(0xFF6677FF), Color(0xFF9A65FF), Color(0xFF333B78)))).padding(5.dp)
                             .clip(CircleShape).background(Color(0xFF202139)).padding(5.dp)
                             .clip(CircleShape).background(Brush.linearGradient(listOf(Color(0xFFEBF3FF), Color(0xFFE2F8F0)))),
                             contentAlignment = Alignment.Center
@@ -130,7 +130,7 @@ fun UserProfilePage(
                     Text("ИМЯ ПОЛЬЗОВАТЕЛЯ", color = ProfileMuted, fontSize = 11.sp, letterSpacing = 1.sp)
                     Text("@${user.username}", color = ProfileBlue, fontSize = 21.sp)
                     Spacer(Modifier.height(15.dp))
-                    HorizontalDivider(color = Color(0xFFE8E9EE))
+                    HorizontalDivider(color = Color(0xFF383A58))
                     Spacer(Modifier.height(15.dp))
                     Text("О СЕБЕ", color = ProfileMuted, fontSize = 11.sp, letterSpacing = 1.sp)
                     Text("Пользователь YANKYZZ", color = ProfileInk, fontSize = 17.sp)
@@ -290,7 +290,7 @@ private fun ProfileAction(
     onClick: () -> Unit
 ) {
     Column(
-        modifier.clip(RoundedCornerShape(19.dp)).background(Color.White).clickable(onClick = onClick).padding(vertical = 14.dp),
+        modifier.clip(RoundedCornerShape(19.dp)).background(Color(0xFF202139)).clickable(onClick = onClick).padding(vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(icon, null, tint = ProfileBlue, modifier = Modifier.size(25.dp))
