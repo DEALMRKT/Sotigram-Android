@@ -105,6 +105,14 @@ private fun SotigramApp(api:SupabaseApi){
             try{
                 val data=withContext(Dispatchers.IO){api.conversations()}
                 chats=data
+                val status=withContext(Dispatchers.IO){api.accountStatus()}
+                if(status.optBoolean("banned")){
+                    val reason=status.optString("reason").ifBlank { "Причина не указана" }
+                    withContext(Dispatchers.IO){api.signOut()}
+                    session=null
+                    banner="Аккаунт заблокирован владельцем. Причина: $reason"
+                    break
+                }
                 val call=withContext(Dispatchers.IO){api.incomingCall()}
                 if(call!=null&&activeCall==null&&incoming?.id!=call.id){
                     incoming=call
