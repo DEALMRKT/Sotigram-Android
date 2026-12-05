@@ -49,11 +49,12 @@ import io.livekit.android.events.collect
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
-private val Ink=Color(0xFF101828)
-private val Muted=Color(0xFF8490A5)
-private val Accent=Color(0xFF5B7CFA)
-private val Canvas=Color(0xFFF4F6FB)
-private val SurfaceWhite=Color.White
+private val Ink=Color(0xFFF3F4FF)
+private val Muted=Color(0xFF9295B4)
+private val Accent=Color(0xFF6677FF)
+private val Canvas=Color(0xFF121326)
+private val SurfaceWhite=Color(0xFF202139)
+private val SurfaceRaised=Color(0xFF292B49)
 
 class MainActivity:ComponentActivity(){
     private lateinit var api:SupabaseApi
@@ -104,11 +105,11 @@ private fun SotigramApp(api:SupabaseApi){
         }
     }
 
-    MaterialTheme(colorScheme=lightColorScheme(primary=Accent,background=Canvas,surface=SurfaceWhite)){
+    MaterialTheme(colorScheme=darkColorScheme(primary=Accent,background=Canvas,surface=SurfaceWhite,onBackground=Ink,onSurface=Ink)){
         when{
             restoring->Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF0C1731),Color(0xFF304B80)))),contentAlignment=Alignment.Center){
                 Column(horizontalAlignment=Alignment.CenterHorizontally){
-                    Text("sotigram",color=Color.White,fontSize=32.sp,fontWeight=FontWeight.ExtraBold)
+                    Text("YANKYZZ",color=Color.White,fontSize=32.sp,fontWeight=FontWeight.Black,letterSpacing=2.sp)
                     Spacer(Modifier.height(18.dp))
                     CircularProgressIndicator(color=Color.White)
                     Spacer(Modifier.height(10.dp))
@@ -184,11 +185,11 @@ private fun AuthScreen(api:SupabaseApi,onSuccess:(SotigramSession)->Unit){
             Spacer(Modifier.height(54.dp))
             Box(Modifier.size(68.dp).clip(RoundedCornerShape(22.dp)).background(Brush.linearGradient(listOf(Color(0xFF8DA5FF),Color(0xFF536FF0)))),contentAlignment=Alignment.Center){Icon(Icons.Default.Send,null,tint=Color.White,modifier=Modifier.size(31.dp))}
             Spacer(Modifier.height(15.dp))
-            Text("sotigram",color=Color.White,fontSize=31.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=(-1).sp)
-            Text("ТВОЁ ОБЩЕНИЕ. ТВОИ ПРАВИЛА.",color=Color(0xFFB8C6E4),fontSize=10.sp,letterSpacing=2.sp)
+            Text("YANKYZZ",color=Color.White,fontSize=31.sp,fontWeight=FontWeight.Black,letterSpacing=1.5.sp)
+            Text("D E V E L O P E R",color=Color(0xFFB8C6E4),fontSize=10.sp,letterSpacing=2.sp)
             Spacer(Modifier.height(38.dp))
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(Color(0xF7FFFFFF)).border(1.dp,Color(0x66FFFFFF),RoundedCornerShape(30.dp)).padding(23.dp)){
-                Text(if(register)"Создать аккаунт" else "С возвращением",color=Ink,fontSize=25.sp,fontWeight=FontWeight.Bold)
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(Color(0xF71D1F36)).border(1.dp,Color(0x447F89FF),RoundedCornerShape(30.dp)).padding(23.dp)){
+                Text(if(register)"Создать аккаунт" else "С возвращением",color=Color.White,fontSize=25.sp,fontWeight=FontWeight.Bold)
                 Spacer(Modifier.height(7.dp))
                 Text(if(register)"Твой новый мир общения начинается здесь" else "Войди, чтобы продолжить общение",color=Muted,fontSize=13.sp)
                 Spacer(Modifier.height(22.dp))
@@ -259,7 +260,7 @@ private fun MainShell(api:SupabaseApi,session:SotigramSession,chats:List<ChatIte
         }
     }
     Scaffold(containerColor=Canvas,bottomBar={
-        NavigationBar(containerColor=Color.White,tonalElevation=12.dp){
+        NavigationBar(containerColor=Color(0xFF1D1F36),contentColor=Color(0xFF9EA4C8),tonalElevation=0.dp){
             listOf("Чаты" to Icons.Default.ChatBubble,"Звонки" to Icons.Default.Call,"Контакты" to Icons.Default.People,"Маркет" to Icons.Default.CardGiftcard,"Профиль" to Icons.Default.Person).forEach{(label,icon)->
                 NavigationBarItem(selected=page==label,onClick={onPage(label)},icon={Icon(icon,null)},label={Text(label,fontSize=10.sp)})
             }
@@ -286,7 +287,7 @@ private fun MainShell(api:SupabaseApi,session:SotigramSession,chats:List<ChatIte
                     val directChats=chats.filter{it.kind=="direct"}
                     if(directChats.isEmpty())EmptyState("Пока нет звонков","Открой личный чат и нажми на трубку, чтобы позвонить",Icons.Default.Call)
                     else LazyColumn(verticalArrangement=Arrangement.spacedBy(8.dp)){items(directChats,key={it.id}){chat->
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(12.dp),verticalAlignment=Alignment.CenterVertically){Avatar(chat.title);Spacer(Modifier.width(12.dp));Column(Modifier.weight(1f)){Text(chat.title,color=Ink,fontWeight=FontWeight.SemiBold);Text("Аудио- и видеозвонок",color=Muted,fontSize=11.sp)};IconButton(onClick={onChat(chat)}){Icon(Icons.Default.ChatBubbleOutline,null,tint=Muted)};IconButton(onClick={onChat(chat)}){Icon(Icons.Default.Call,null,tint=Accent)}}
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(SurfaceWhite).padding(12.dp),verticalAlignment=Alignment.CenterVertically){Avatar(chat.title);Spacer(Modifier.width(12.dp));Column(Modifier.weight(1f)){Text(chat.title,color=Ink,fontWeight=FontWeight.SemiBold);Text("Аудио- и видеозвонок",color=Muted,fontSize=11.sp)};IconButton(onClick={onChat(chat)}){Icon(Icons.Default.ChatBubbleOutline,null,tint=Muted)};IconButton(onClick={onChat(chat)}){Icon(Icons.Default.Call,null,tint=Accent)}}
                     }}
                 }
                 "Контакты"->{
@@ -305,15 +306,15 @@ private fun MainShell(api:SupabaseApi,session:SotigramSession,chats:List<ChatIte
                 }
                 "Истории"->{
                     if(stories.isEmpty())EmptyState("Пока нет историй","Когда пользователи начнут публиковать истории, они появятся здесь",Icons.Default.AutoAwesome)
-                    else LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp)){items(stories){s->Surface(color=Color.White,shape=RoundedCornerShape(18.dp)){Column(Modifier.padding(15.dp)){Text(s.username,color=Ink,fontWeight=FontWeight.Bold);Text(s.caption,color=Muted)}}}}
+                    else LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp)){items(stories){s->Surface(color=SurfaceWhite,shape=RoundedCornerShape(18.dp)){Column(Modifier.padding(15.dp)){Text(s.username,color=Ink,fontWeight=FontWeight.Bold);Text(s.caption,color=Muted)}}}}
                 }
                 "Профиль"->{
                     Surface(color=Color.White,shape=RoundedCornerShape(24.dp),modifier=Modifier.fillMaxWidth()){
                         Column(Modifier.padding(20.dp)){
-                            Row(Modifier.fillMaxWidth().clickable(onClick=onProfile),verticalAlignment=Alignment.CenterVertically){Avatar(session.username);Spacer(Modifier.width(12.dp));Column(Modifier.weight(1f)){Text("@${session.username}",fontSize=20.sp,fontWeight=FontWeight.Bold,color=Ink);Text("Открыть профиль  •  SOTIGRAM MEMBER",fontSize=10.sp,color=Muted,letterSpacing=1.sp)};Icon(Icons.Default.ChevronRight,null,tint=Muted)}
+                            Row(Modifier.fillMaxWidth().clickable(onClick=onProfile),verticalAlignment=Alignment.CenterVertically){Avatar(session.username);Spacer(Modifier.width(12.dp));Column(Modifier.weight(1f)){Text("@${session.username}",fontSize=20.sp,fontWeight=FontWeight.Bold,color=Ink);Text("Открыть профиль  •  YANKYZZ MEMBER",fontSize=10.sp,color=Muted,letterSpacing=1.sp)};Icon(Icons.Default.ChevronRight,null,tint=Muted)}
                             Spacer(Modifier.height(18.dp))
                             Text("Коллекционный номер",color=Muted,fontSize=12.sp)
-                            Text("ST-${session.userId.replace("-","").take(8).uppercase()}",color=Accent,fontWeight=FontWeight.ExtraBold,fontSize=20.sp)
+                            Text("YK-${session.userId.replace("-","").take(8).uppercase()}",color=Accent,fontWeight=FontWeight.ExtraBold,fontSize=20.sp)
                             Spacer(Modifier.height(14.dp))
                             Text("⭐  $wallet Stars",color=Ink,fontWeight=FontWeight.Bold,fontSize=18.sp)
                             Spacer(Modifier.height(10.dp))
@@ -380,7 +381,7 @@ private fun ChatRow(chat:ChatItem,onClick:()->Unit){
 }
 @Composable
 private fun Avatar(label:String){
-    Box(Modifier.size(50.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Color(0xFFE7ECFF),Color(0xFFD8F5F0)))),contentAlignment=Alignment.Center){Text(label.take(1).uppercase(),color=Accent,fontSize=20.sp,fontWeight=FontWeight.Bold)}
+    Box(Modifier.size(50.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Color(0xFF39416F),Color(0xFF51417D),Color(0xFF263B62)))),contentAlignment=Alignment.Center){Text(label.take(1).uppercase(),color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Bold)}
 }
 
 @Composable
