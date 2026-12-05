@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
@@ -39,7 +40,8 @@ fun UserProfilePage(
     user: UserItem,
     currentUserId: String,
     onBack: () -> Unit,
-    onCall: (Boolean) -> Unit
+    onCall: (Boolean) -> Unit,
+    onMessage: () -> Unit
 ) {
     val own = user.id == currentUserId
     val scope = rememberCoroutineScope()
@@ -49,6 +51,7 @@ fun UserProfilePage(
     var balance by remember { mutableStateOf(0L) }
     var busyGift by remember { mutableStateOf("") }
     var notice by remember { mutableStateOf("") }
+    var notificationsEnabled by remember { mutableStateOf(true) }
     var adminOpen by remember { mutableStateOf(false) }
     var adminUsers by remember { mutableStateOf(emptyList<JSONObject>()) }
     var adminReports by remember { mutableStateOf(emptyList<JSONObject>()) }
@@ -83,9 +86,6 @@ fun UserProfilePage(
                 IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null, tint = ProfileInk) }
                 Text(if (own) "Мой профиль" else "Профиль", color = ProfileInk, fontWeight = FontWeight.Bold, fontSize = 19.sp)
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick = { notice = "Поиск по профилю скоро появится" }) { Icon(Icons.Default.Search, null, tint = ProfileBlue) }
-                IconButton(onClick = { notice = "Настройки уведомлений профиля" }) { Icon(Icons.Default.Notifications, null, tint = ProfileBlue) }
-                IconButton(onClick = { notice = "Дополнительные действия" }) { Icon(Icons.Default.MoreHoriz, null, tint = ProfileBlue) }
             }
         }
     ) { padding ->
@@ -116,9 +116,8 @@ fun UserProfilePage(
                     if (!own) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             ProfileAction(Icons.Default.Call, "Звонок", Modifier.weight(1f)) { onCall(false) }
-                            ProfileAction(Icons.Default.Notifications, "Звук", Modifier.weight(1f)) { notice = "Уведомления этого пользователя" }
-                            ProfileAction(Icons.Default.Search, "Поиск", Modifier.weight(1f)) { notice = "Поиск по переписке доступен из чата" }
-                            ProfileAction(Icons.Default.MoreHoriz, "Ещё", Modifier.weight(1f)) { notice = "Дополнительные действия" }
+                            ProfileAction(Icons.Default.ChatBubbleOutline, "Сообщение", Modifier.weight(1f)) { onMessage() }
+                            ProfileAction(Icons.Default.Notifications, if (notificationsEnabled) "Звук вкл." else "Звук выкл.", Modifier.weight(1f)) { notificationsEnabled = !notificationsEnabled; notice = if (notificationsEnabled) "Уведомления включены для этого профиля" else "Уведомления отключены для этого профиля" }
                         }
                         Spacer(Modifier.height(8.dp))
                         OutlinedButton(onClick = { onCall(true) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
